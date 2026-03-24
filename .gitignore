@@ -1,0 +1,17 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+*.ctxt
+*.mtp
+*.bak
+*.tmp
+*.sql
+*.sqlite
+.idea/
+*.iml
+*.iws
+.project
+.settings/
+.classpath
+.DS_Store

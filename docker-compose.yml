@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dealership_db
+    environment:
+      POSTGRES_DB:       dealership
+      POSTGRES_USER:     dealer_user
+      POSTGRES_PASSWORD: dealer_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dealer_user -d dealership"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dealership_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL:     jdbc:postgresql://postgres:5432/dealership
+      DB_USER:    dealer_user
+      DB_PASS:    dealer_pass
+      JWT_SECRET: 3f8b2c7d9e4a1f6b0c5e8d2a7f9c3b6e4d1a8f5c2b9e7a3d0c6f4b1e8a5d2c9f
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  pgdata:
